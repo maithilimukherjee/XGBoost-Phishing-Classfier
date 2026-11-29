@@ -1,28 +1,60 @@
 # Phishing Detection: XGBoost Sample Classifier
 
-A sample implementation demonstrating high-speed gradient boosting for website phishing detection, built as a proof-of-concept for our Final Year Project. 
+A Python implementation of an XGBoost classifier for detecting phishing activity. This proof-of-concept uses the UCI Phishing Websites dataset to evaluate website-level and URL-level phishing indicators.
 
-## Dataset Used
-* **Phishing Websites Dataset (UCI ID 327)**: Corresponds to Dataset 1 in our literature review, containing 11,055 binary samples parameterized over 30 attributes[cite: 1]. 
-* Features include structural URL address-bar, domain, and DOM metadata attributes[cite: 2].
+## Dataset
 
-## Local Evaluation vs. Literature Benchmarks
-This model utilizes XGBoost with built-in L1/L2 regularization and attribute sub-sampling to mitigate overfitting across high-dimensional web attributes[cite: 2].
+The model uses the **Phishing Websites Dataset (UCI ID 327)**, containing 11,055 binary samples with 30 input features. The target column is `result`, where `-1` indicates phishing and `1` indicates legitimate.
 
-| Metric | Local Sample Run | Literature Benchmark |
-| :--- | :--- | :--- |
-| **Accuracy** | 97.11% | 98.32%[cite: 2] |
-| **Precision** | 96.41% | 98.72%[cite: 2] |
-| **Recall** | 98.57% | 98.10%[cite: 2] |
-| **F1-Score** | 97.48% | 97.68%[cite: 2] |
-| **Testing Latency** | 0.0126s | 0.0062s[cite: 2] |
-| **Training Duration** | 0.9401s | 0.5060s[cite: 2] |
+## Classifier Features
 
-## Key Findings & Validation
-* **High Predictive Yield:** The local implementation confirms the literature's claim that XGBoost establishes peak classification yield on tabular address-bar attributes[cite: 2, 4]. We achieved a 97.11% accuracy and 97.48% F1-score.
-* **Superior Threat Detection:** The local model outperformed the literature's 98.10% recall benchmark[cite: 2], scoring 98.57%. This high sensitivity is critical for minimizing false negatives in real-world phishing interception.
-* **Real-Time Viability:** The testing latency of 0.0126 seconds validates the literature's emphasis on XGBoost's sub-second operational execution[cite: 2, 4], proving its capability for real-time web traffic filtering.
+| # | Feature | Description |
+|---:|---|---|
+| 1 | `having_ip_address` | URL uses an IP address instead of a domain name |
+| 2 | `url_length` | Length category of the URL |
+| 3 | `shortining_service` | URL uses a URL shortening service |
+| 4 | `having_at_symbol` | URL contains an `@` symbol |
+| 5 | `double_slash_redirecting` | `//` appears in the URL path for redirection |
+| 6 | `prefix_suffix` | Dash separates the domain prefix and suffix |
+| 7 | `having_sub_domain` | Subdomain structure and count |
+| 8 | `sslfinal_state` | Trustworthiness of the SSL certificate and domain age |
+| 9 | `domain_registration_length` | Domain registration period |
+| 10 | `favicon` | Favicon loaded from a domain other than the page domain |
+| 11 | `port` | URL uses a nonstandard port |
+| 12 | `https_token` | `https` appears in a misleading part of the URL |
+| 13 | `request_url` | External objects requested by the page |
+| 14 | `url_of_anchor` | Anchor tags whose targets differ from the page domain |
+| 15 | `links_in_tags` | Links found in meta, script, and link HTML tags |
+| 16 | `sfh` | Server form handler behavior |
+| 17 | `submitting_to_email` | Form data submitted to an email address |
+| 18 | `abnormal_url` | URL identity differs from the website WHOIS identity |
+| 19 | `redirect` | Number of redirects |
+| 20 | `on_mouseover` | Suspicious status-bar changes on mouse hover |
+| 21 | `rightclick` | Right-click functionality is disabled |
+| 22 | `popupwindow` | Page requests information through popup windows |
+| 23 | `iframe` | Page uses an iframe without a visible border |
+| 24 | `age_of_domain` | Domain age |
+| 25 | `dnsrecord` | Domain has an active DNS record |
+| 26 | `web_traffic` | Relative website traffic rank |
+| 27 | `page_rank` | Google PageRank |
+| 28 | `google_index` | Website is indexed by Google |
+| 29 | `links_pointing_to_page` | Number of external links pointing to the page |
+| 30 | `statistical_report` | Host appears in statistical phishing reports |
 
-## How to Run
-1. Install dependencies: `pip install xgboost scikit-learn pandas`
-2. Execute the classifier: `python classifier.py`
+## Evaluation
+
+| Metric | Local Run | Literature Benchmark |
+|---|---:|---:|
+| Accuracy | 97.11% | 98.32% |
+| Precision | 96.41% | 98.72% |
+| Recall | 98.57% | 98.10% |
+| F1-Score | 97.48% | 97.68% |
+| Testing Latency | 0.0126s | 0.0062s |
+| Training Duration | 0.9401s | 0.5060s |
+
+## Run Locally
+
+```bash
+pip install xgboost scikit-learn pandas
+python classifier.py
+```

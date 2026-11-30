@@ -1,45 +1,55 @@
-# Phishing Detection: XGBoost Sample Classifier
+# Phishing Detection: XGBoost Classifier
 
-A Python implementation of an XGBoost classifier for detecting phishing activity. This proof-of-concept uses the UCI Phishing Websites dataset to evaluate website-level and URL-level phishing indicators.
+A Python implementation of an XGBoost classifier for detecting phishing websites using the UCI Phishing Websites dataset. The classifier evaluates URL, domain, SSL, redirection, form-handler, DNS, and external-link indicators.
 
 ## Dataset
 
-The model uses the **Phishing Websites Dataset (UCI ID 327)**, containing 11,055 binary samples with 30 input features. The target column is `result`, where `-1` indicates phishing and `1` indicates legitimate.
+The project uses the **Phishing Websites Dataset (UCI ID 327)** through `phishing_dataset.csv`.
 
-## Classifier Features
+- 11,055 samples
+- 30 available input features
+- Target column: `result`
+- `-1` indicates phishing; `1` indicates legitimate
+- Labels are normalized by the classifier so phishing is `0` and legitimate is `1`
 
-| # | Feature | Description |
-|---:|---|---|
-| 1 | `having_ip_address` | URL uses an IP address instead of a domain name |
-| 2 | `url_length` | Length category of the URL |
-| 3 | `shortining_service` | URL uses a URL shortening service |
-| 4 | `having_at_symbol` | URL contains an `@` symbol |
-| 5 | `double_slash_redirecting` | `//` appears in the URL path for redirection |
-| 6 | `prefix_suffix` | Dash separates the domain prefix and suffix |
-| 7 | `having_sub_domain` | Subdomain structure and count |
-| 8 | `sslfinal_state` | Trustworthiness of the SSL certificate and domain age |
-| 9 | `domain_registration_length` | Domain registration period |
-| 10 | `favicon` | Favicon loaded from a domain other than the page domain |
-| 11 | `port` | URL uses a nonstandard port |
-| 12 | `https_token` | `https` appears in a misleading part of the URL |
-| 13 | `request_url` | External objects requested by the page |
-| 14 | `url_of_anchor` | Anchor tags whose targets differ from the page domain |
-| 15 | `links_in_tags` | Links found in meta, script, and link HTML tags |
-| 16 | `sfh` | Server form handler behavior |
-| 17 | `submitting_to_email` | Form data submitted to an email address |
-| 18 | `abnormal_url` | URL identity differs from the website WHOIS identity |
-| 19 | `redirect` | Number of redirects |
-| 20 | `on_mouseover` | Suspicious status-bar changes on mouse hover |
-| 21 | `rightclick` | Right-click functionality is disabled |
-| 22 | `popupwindow` | Page requests information through popup windows |
-| 23 | `iframe` | Page uses an iframe without a visible border |
-| 24 | `age_of_domain` | Domain age |
-| 25 | `dnsrecord` | Domain has an active DNS record |
-| 26 | `web_traffic` | Relative website traffic rank |
-| 27 | `page_rank` | Google PageRank |
-| 28 | `google_index` | Website is indexed by Google |
-| 29 | `links_pointing_to_page` | Number of external links pointing to the page |
-| 30 | `statistical_report` | Host appears in statistical phishing reports |
+## Model Features
+
+The latest implementation in `classifier.py` uses an explicit subset mapped to 15 detection criteria (18 selected dataset columns where sub-criteria are needed). It also supports the `domain_registeration_length` spelling used by some UCI dataset mirrors.
+
+| Criterion | Dataset columns |
+|---|---|
+| URL length | `url_length` |
+| IP address in URL | `having_ip_address` |
+| URL shortening | `shortining_service` |
+| HTTPS token | `https_token` |
+| SSL certificate state | `sslfinal_state` |
+| Suspicious URL structure | `abnormal_url` |
+| Subdomain structure | `having_sub_domain` |
+| Special characters | `having_at_symbol`, `prefix_suffix`, `double_slash_redirecting` |
+| Domain age | `age_of_domain` |
+| Domain registration length | `domain_registration_length` or `domain_registeration_length` |
+| Favicon analysis | `favicon` |
+| External links | `url_of_anchor`, `request_url` |
+| Website redirection | `redirect` |
+| Login form detection | `sfh` |
+| DNS record analysis | `dnsrecord` |
+
+## Model Configuration
+
+`classifier.py` trains a binary XGBoost classifier with:
+
+- 80/20 train-test split with `random_state=42`
+- 300 estimators
+- Learning rate: `0.05`
+- Maximum tree depth: `8`
+- L1 regularization: `0.1`
+- L2 regularization: `1.5`
+- Row subsampling: `0.8`
+- Column subsampling: `0.8`
+- Histogram tree method
+- Logistic binary objective
+
+After training, the script prints accuracy, precision, recall, F1-score, training duration, testing latency, and the top 10 feature importances.
 
 ## Evaluation
 
@@ -52,9 +62,16 @@ The model uses the **Phishing Websites Dataset (UCI ID 327)**, containing 11,055
 | Testing Latency | 0.0126s | 0.0062s |
 | Training Duration | 0.9401s | 0.5060s |
 
+The literature benchmarks are reference comparisons; timings and results depend on the local environment and dataset mirror.
+
 ## Run Locally
 
+Install the Python dependencies and run the classifier:
+
 ```bash
-pip install xgboost scikit-learn pandas
+pip install ucimlrepo pandas xgboost scikit-learn
+python save_dataset.py
 python classifier.py
 ```
+
+`save_dataset.py` downloads UCI dataset 327 and writes `phishing_dataset.csv`. It is only needed if the CSV is missing or needs refreshing.
